@@ -1,3 +1,4 @@
+
 from abc import ABC, abstractmethod
 
 
@@ -8,11 +9,9 @@ class BaseEntity(ABC):
         pass
 
     def to_dict(self):
-        return {
-            key: value
-            for key, value in self.__dict__.items()
-        }
-#reporter class
+        return self.__dict__.copy()
+
+
 class Reporter(BaseEntity):
 
     def __init__(self, id, name, email, team):
@@ -25,13 +24,13 @@ class Reporter(BaseEntity):
         if not self.name:
             raise ValueError("Name cannot be empty")
 
-        if '@' not in self.email:
+        if not self.email or '@' not in self.email:
             raise ValueError("Invalid email")
+
 
 class Issue(BaseEntity):
 
     ALLOWED_STATUSES = ["open", "in_progress", "resolved", "closed"]
-
     ALLOWED_PRIORITIES = ["low", "medium", "high", "critical"]
 
     def __init__(self, id, title, description, status, priority, reporter_id):
@@ -43,7 +42,6 @@ class Issue(BaseEntity):
         self.reporter_id = reporter_id
 
     def validate(self):
-
         if not self.title:
             raise ValueError("Title cannot be empty")
 
@@ -55,59 +53,21 @@ class Issue(BaseEntity):
 
     def describe(self):
         return f"{self.title} [{self.priority}]"
-    def describe(self):
-        return f"{self.title} [{self.priority}]"
 
-
-# Create Reporter object
-reporter = Reporter(
-    1,
-    "Nikitha",
-    "nikitha@example.com",
-    "Support"
-)
-
-# Create Issue object
-issue = Issue(
-    101,
-    "Login not working",
-    "User is unable to login",
-    "open",
-    "high",
-    1
-)
-    def describe(self):
-        return f"{self.title} [{self.priority}]"
-
-
-# ADD THESE TWO CLASSES HERE
 
 class CriticalIssue(Issue):
 
+    def __init__(self, id, title, description, status, reporter_id):
+        super().__init__(id, title, description, status, "critical", reporter_id)
+
     def describe(self):
-        return f"CRITICAL: {self.title}"
+        return f"[URGENT] {self.title} — needs immediate attention"
 
 
 class LowPriorityIssue(Issue):
 
+    def __init__(self, id, title, description, status, reporter_id):
+        super().__init__(id, title, description, status, "low", reporter_id)
+
     def describe(self):
-        return f"LOW PRIORITY: {self.title}"
-
-
-# EXISTING TEST CODE — KEEP THIS
-
-reporter = Reporter(
-    1,
-    "Nikitha",
-    "nikitha@example.com",
-    "Support"
-)
-
-# Validate objects
-reporter.validate()
-issue.validate()
-
-# Print results
-print(reporter.to_dict())
-print(issue.to_dict())
-print(issue.describe())
+        return f"{self.title} — low priority, handle when free"
